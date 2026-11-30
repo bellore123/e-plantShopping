@@ -1,7 +1,11 @@
-import React, { useState, useEffect } from 'react';
-import './ProductList.css'
+import React, { useState } from 'react';
+import './ProductList.css';
 import CartItem from './CartItem';
+import { useDispatch } from 'react-redux';
+import { addItem } from './CartSlice';
 function ProductList({ onHomeClick }) {
+    const dispatch = useDispatch();
+const [addedToCart, setAddedToCart] = useState({});
     const [showCart, setShowCart] = useState(false);
     const [showPlants, setShowPlants] = useState(false); // State to control the visibility of the About Us page
 
@@ -137,8 +141,7 @@ function ProductList({ onHomeClick }) {
                     image: "https://cdn.pixabay.com/photo/2018/04/02/07/42/leaf-3283175_1280.jpg",
                     description: "Soothing gel used for skin ailments.",
                     cost: "$14"
-                },
-                {
+                },{
                     name: "Echinacea",
                     image: "https://cdn.pixabay.com/photo/2014/12/05/03/53/echinacea-557477_1280.jpg",
                     description: "Boosts immune system, helps fight colds.",
@@ -169,8 +172,7 @@ function ProductList({ onHomeClick }) {
                     cost: "$12"
                 }
             ]
-        },
-        {
+        },  {
             category: "Low Maintenance Plants",
             plants: [
                 {
@@ -202,8 +204,7 @@ function ProductList({ onHomeClick }) {
                     image: "https://cdn.pixabay.com/photo/2016/11/21/16/05/cacti-1846147_1280.jpg",
                     description: "Drought-tolerant plants with unique shapes and colors.",
                     cost: "$18"
-                },
-                {
+                },  {
                     name: "Aglaonema",
                     image: "https://cdn.pixabay.com/photo/2014/10/10/04/27/aglaonema-482915_1280.jpg",
                     description: "Requires minimal care and adds color to indoor spaces.",
@@ -233,6 +234,14 @@ function ProductList({ onHomeClick }) {
         textDecoration: 'none',
     }
 
+    const handleAddToCart = (plant) => {
+        dispatch(addItem(plant));
+        setAddedToCart((prevState) => ({
+            ...prevState,
+            [plant.name]: true,
+        }));
+    };
+
     const handleHomeClick = (e) => {
         e.preventDefault();
         onHomeClick();
@@ -252,6 +261,7 @@ function ProductList({ onHomeClick }) {
         e.preventDefault();
         setShowCart(false);
     };
+    
     return (
         <div>
             <div className="navbar" style={styleObj}>
@@ -274,8 +284,67 @@ function ProductList({ onHomeClick }) {
             </div>
             {!showCart ? (
                 <div className="product-grid">
-
-
+                    {plantsArray.map((category) => (
+                        <section key={category.category} className="plant-category" style={{ margin: '30px 20px' }}>
+                            <h2 style={{ textAlign: 'center', marginBottom: '20px' }}>
+                                {category.category}
+                            </h2>
+                            <div
+                                className="category-grid"
+                                style={{
+                                    display: 'grid',
+                                    gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+                                    gap: '20px',
+                                }}
+                            >
+                                {category.plants.map((plant) => (
+                                    <article
+                                        className="product-card"
+                                        key={`${category.category}-${plant.name}`}
+                                        style={{
+                                            border: '1px solid #ddd',
+                                            borderRadius: '10px',
+                                            padding: '15px',
+                                            textAlign: 'center',
+                                            boxShadow: '0 2px 8px rgba(0, 0, 0, 0.08)',
+                                            backgroundColor: '#fff',
+                                        }}
+                                    >
+                                        <img
+                                            src={plant.image}
+                                            alt={plant.name}
+                                            style={{
+                                                width: '100%',
+                                                height: '180px',
+                                                objectFit: 'cover',
+                                                borderRadius: '8px',
+                                            }}
+                                        />
+                                        <h3>{plant.name}</h3>
+                                        <p>{plant.description}</p>
+                                        <p style={{ fontWeight: 'bold', fontSize: '18px' }}>
+                                            {plant.cost}
+                                        </p>
+                                        <button
+                                            type="button"
+                                            onClick={() => handleAddToCart(plant)}
+                                            disabled={Boolean(addedToCart[plant.name])}
+                                            style={{
+                                                backgroundColor: addedToCart[plant.name] ? '#999' : '#4CAF50',
+                                                color: '#fff',
+                                                border: 'none',
+                                                borderRadius: '5px',
+                                                padding: '10px 16px',
+                                                cursor: addedToCart[plant.name] ? 'not-allowed' : 'pointer',
+                                            }}
+                                        >
+                                            {addedToCart[plant.name] ? 'Added to Cart' : 'Add to Cart'}
+                                        </button>
+                                    </article>
+                                ))}
+                            </div>
+                        </section>
+                    ))}
                 </div>
             ) : (
                 <CartItem onContinueShopping={handleContinueShopping} />
