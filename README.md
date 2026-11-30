@@ -1,4 +1,5 @@
-# coding-project-template
+# e-plantShopping
+
 ## Project Overview
 
 ### e-plantShopping – Paradise Nursery Shopping Application
@@ -24,5 +25,4 @@ Paradise Nursery is an online plant shopping application built using React. It a
 - React Router
 
 ### Repository Name
-`e-plantShopping`cd /home/project/e-plantShopping
-git status
+`e-plantShopping`
